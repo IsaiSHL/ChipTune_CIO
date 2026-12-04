@@ -23,5 +23,4 @@ The design combines three main digital blocks:
 4. **Observe the outputs:** Monitor `uo_out[0]` (`AUDIO_OUT`) on an oscilloscope, logic analyzer, or filtered speaker/buzzer, and observe `uo_out[7:1]` on the Tiny Tapeout demo board outputs.
 ## External hardware
 No strictly required external hardware is needed to verify basic digital operation on the Tiny Tapeout demo board, as the outputs can be observed on `uo_out[7:0]`. For audible sound playback, you can optionally connect:
-- A small speaker or piezo buzzer (ideally through a simple RC low-pass filter and/or audio amplifier stage) to `uo_out[0]` (`AUDIO_OUT`).
-- A logic analyzer or oscilloscope probe to `uo_out[0]` and `uo_out[7]` to inspect the pulse waveform and beat timing.
+A small speaker or piezo buzzer (ideally through a simple RC low-pass filter and/or audio amplifier stage) to `uo_out[0]` (`AUDIO_OUT`). A logic analyzer or oscilloscope probe to `uo_out[0]` and `uo_out[7]` to inspect the pulse waveform and beat timing.
