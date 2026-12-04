@@ -84,7 +84,6 @@ async def test_chiptune_notas_silencios_y_tono(dut):
     # 3. Comprobar silencios en los pasos 7 y 15
     for paso_silencio in [7, 15]:
         await avanzar_hasta_paso(dut, paso_silencio)
-        await ClockCycles(dut.clk, 2)
 
         muestras_no_cero = 0
         for _ in range(200):
@@ -100,11 +99,13 @@ async def test_chiptune_notas_silencios_y_tono(dut):
 
     # 4. Comprobar cambio de tono (PITCH_3:PITCH_0) en un paso activo (paso 0)
     await avanzar_hasta_paso(dut, 0)
+    await RisingEdge(dut.clk)
     dut.ui_in.value = (0b11 << 6) | (0b10 << 4) | 0x0
     await ClockCycles(dut.clk, 2)
     flancos_pitch_bajo = await contar_flancos_subida(dut, 4000)
 
     await avanzar_hasta_paso(dut, 0)
+    await RisingEdge(dut.clk)
     dut.ui_in.value = (0b11 << 6) | (0b10 << 4) | 0xF
     await ClockCycles(dut.clk, 2)
     flancos_pitch_alto = await contar_flancos_subida(dut, 4000)
