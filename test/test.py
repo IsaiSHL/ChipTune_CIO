@@ -1,12 +1,9 @@
 # SPDX-FileCopyrightText: © 2024 Tiny Tapeout
 # SPDX-License-Identifier: Apache-2.0
 
-# SPDX-FileCopyrightText: © 2024 Tiny Tapeout
-# SPDX-License-Identifier: Apache-2.0
-
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import ClockCycles, ReadOnly
+from cocotb.triggers import ClockCycles, ReadOnly, RisingEdge
 
 
 def get_audio_bit(dut):
@@ -32,7 +29,7 @@ async def contar_flancos_subida(dut, ciclos):
 
     flancos = 0
     for _ in range(ciclos):
-        await ClockCycles(dut.clk, 1)
+        await RisingEdge(dut.clk)
         await ReadOnly()
         curr_bit = get_audio_bit(dut)
         assert curr_bit is not None, "uo_out[0] tiene valores no resueltos (x/z)"
@@ -46,10 +43,10 @@ async def contar_flancos_subida(dut, ciclos):
 async def avanzar_hasta_paso(dut, paso_objetivo, max_ciclos=2_200_000):
     """Avanza el reloj hasta alcanzar `paso_objetivo` en uo_out[4:1]."""
     for _ in range(max_ciclos):
+        await RisingEdge(dut.clk)
         await ReadOnly()
         if get_step_idx(dut) == paso_objetivo:
             return
-        await ClockCycles(dut.clk, 1)
 
     raise AssertionError(f"No se alcanzó el paso {paso_objetivo} en {max_ciclos} ciclos de reloj")
 
@@ -87,15 +84,14 @@ async def test_chiptune_notas_silencios_y_tono(dut):
     # 3. Comprobar silencios en los pasos 7 y 15
     for paso_silencio in [7, 15]:
         await avanzar_hasta_paso(dut, paso_silencio)
-        # Esperamos un par de ciclos para que note_inc=0 surta efecto en audio_out
         await ClockCycles(dut.clk, 2)
 
         muestras_no_cero = 0
         for _ in range(200):
+            await RisingEdge(dut.clk)
             await ReadOnly()
             if get_audio_bit(dut) != 0:
                 muestras_no_cero += 1
-            await ClockCycles(dut.clk, 1)
 
         dut._log.info(f"Paso {paso_silencio} (silencio): muestras en alto = {muestras_no_cero}")
         assert muestras_no_cero == 0, (
@@ -122,6 +118,3 @@ async def test_chiptune_notas_silencios_y_tono(dut):
     )
 
     dut._log.info("Pruebas de notas, silencios y tono completadas correctamente.")
-
-    # Keep testing the module by changing the input values, waiting for
-    # one or more clock cycles, and asserting the expected output values.
