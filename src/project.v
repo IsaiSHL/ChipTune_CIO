@@ -37,9 +37,9 @@ module tt_um_chiptune_8bit (
 
     wire beat_tick = (tempo_cnt == 18'd0);
 
-    always @(posedge clk) begin
+   always @(posedge clk) begin
         if (!rst_n) begin
-            tempo_cnt <= 18'd0;
+            tempo_cnt <= 18'd1;
             step_idx  <= 4'd0;
         end else begin
             if ((tempo_cnt & tempo_mask) == 18'd0) begin
