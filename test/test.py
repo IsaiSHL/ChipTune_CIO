@@ -73,9 +73,8 @@ async def test_chiptune_notas_silencios_y_tono(dut):
     dut.rst_n.value = 0
     await ClockCycles(dut.clk, 10)
     dut.rst_n.value = 1
-    await ClockCycles(dut.clk, 2)
-
     await ReadOnly()
+
     assert dut.uio_oe.value.to_unsigned() == 0, "uio_oe debe mantenerse en 0"
     assert dut.uio_out.value.to_unsigned() == 0, "uio_out debe mantenerse en 0"
     assert get_step_idx(dut) == 0, "Tras el reset debe iniciar en el paso 0"
